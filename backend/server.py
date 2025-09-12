@@ -383,6 +383,40 @@ async def translate_caption(request: CaptionRequest):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Caption translation failed: {str(e)}")
 
+@app.post("/api/channels/{channel_name}/messages", response_model=ChatMessage)
+async def send_message(channel_name: str, message_data: dict):
+    """Send a message to a channel via REST API"""
+    try:
+        # Create chat message
+        chat_message = ChatMessage(
+            channelName=channel_name,
+            userId=message_data.get("userId", "anonymous"),
+            userName=message_data.get("userName", "Anonymous"),
+            message=message_data.get("message", ""),
+            language=message_data.get("language", "en"),
+            messageType=message_data.get("messageType", "text")
+        )
+
+        # Auto-translate message if needed
+        if message_data.get("autoTranslate") and message_data.get("targetLanguage"):
+            target_lang = message_data.get("targetLanguage")
+            if target_lang != chat_message.language:
+                chat_message.originalMessage = chat_message.message
+                chat_message.translatedMessage = await translate_text(
+                    chat_message.message, target_lang, chat_message.language
+                )
+
+        # Save to database
+        message_dict = chat_message.dict()
+        message_dict["timestamp"] = message_dict["timestamp"].isoformat()
+        result = await db.chat_messages.insert_one(message_dict)
+        
+        # Return the created message
+        return chat_message
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to send message: {str(e)}")
+
 @app.get("/api/channels/{channel_name}/messages", response_model=List[ChatMessage])
 async def get_channel_messages(channel_name: str, limit: int = 50):
     """Get chat messages for a channel"""
