@@ -15,7 +15,6 @@ import {
 import CallControls from './CallControls';
 import ChatPanel from './ChatPanel';
 import CaptionsOverlay from './CaptionsOverlay';
-import io from 'socket.io-client';
 import axios from 'axios';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
