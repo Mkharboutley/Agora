@@ -295,10 +295,6 @@ const VideoCallContent = ({ tokenData, userPreferences, onLeaveCall }) => {
         recognitionRef.current.stop();
       }
       
-      if (socket) {
-        socket.disconnect();
-      }
-      
       await client.leave();
       onLeaveCall();
     } catch (error) {
