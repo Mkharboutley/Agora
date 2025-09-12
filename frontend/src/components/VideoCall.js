@@ -317,6 +317,7 @@ const VideoCallContent = ({ tokenData, userPreferences, onLeaveCall }) => {
   const handleSendMessage = (message) => {
     if (socket && message.trim()) {
       const messageData = {
+        channelName: tokenData.channelName,
         userId: tokenData.uid,
         userName: userPreferences.userName,
         message: message.trim(),
@@ -326,7 +327,8 @@ const VideoCallContent = ({ tokenData, userPreferences, onLeaveCall }) => {
         messageType: 'text'
       };
 
-      socket.emit('message', messageData);
+      socket.emit('send_message', messageData);
+      console.log('Sent message:', messageData);
     }
   };
 
