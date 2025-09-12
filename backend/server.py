@@ -366,7 +366,7 @@ async def translate_caption(request: CaptionRequest):
         # Translate the text
         translated_text = await translate_text(simulated_text, request.targetLanguage)
         
-        # Broadcast translated caption to channel
+        # Broadcast translated caption to channel using Socket.io
         caption_data = {
             "type": "caption",
             "channelName": request.channelName,
@@ -377,10 +377,7 @@ async def translate_caption(request: CaptionRequest):
             "timestamp": datetime.now(timezone.utc).isoformat()
         }
         
-        await manager.broadcast_to_channel(
-            json.dumps(caption_data), 
-            request.channelName
-        )
+        await sio.emit('new_caption', caption_data, room=request.channelName)
         
         return {"status": "success", "caption": caption_data}
     except Exception as e:
@@ -397,55 +394,6 @@ async def get_channel_messages(channel_name: str, limit: int = 50):
         return [ChatMessage(**msg) for msg in reversed(messages)]
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to fetch messages: {str(e)}")
-
-@app.websocket("/api/ws/{channel_name}")
-async def websocket_endpoint(websocket: WebSocket, channel_name: str):
-    """WebSocket endpoint for real-time chat"""
-    await manager.connect(websocket, channel_name)
-    
-    try:
-        while True:
-            data = await websocket.receive_text()
-            message_data = json.loads(data)
-            
-            # Create chat message
-            chat_message = ChatMessage(
-                channelName=channel_name,
-                userId=message_data.get("userId", "anonymous"),
-                userName=message_data.get("userName", "Anonymous"),
-                message=message_data.get("message", ""),
-                language=message_data.get("language", "en"),
-                messageType=message_data.get("messageType", "text")
-            )
-            
-            # Auto-translate message if needed
-            if message_data.get("autoTranslate") and message_data.get("targetLanguage"):
-                target_lang = message_data.get("targetLanguage")
-                if target_lang != chat_message.language:
-                    chat_message.originalMessage = chat_message.message
-                    chat_message.translatedMessage = await translate_text(
-                        chat_message.message, target_lang, chat_message.language
-                    )
-            
-            # Save to database
-            message_dict = chat_message.dict()
-            message_dict["timestamp"] = message_dict["timestamp"].isoformat()
-            await db.chat_messages.insert_one(message_dict)
-            
-            # Broadcast to all clients in channel
-            broadcast_data = {
-                "type": "message",
-                "data": chat_message.dict()
-            }
-            broadcast_data["data"]["timestamp"] = broadcast_data["data"]["timestamp"].isoformat()
-            
-            await manager.broadcast_to_channel(
-                json.dumps(broadcast_data), 
-                channel_name
-            )
-            
-    except WebSocketDisconnect:
-        manager.disconnect(websocket, channel_name)
 
 # Language support endpoint
 @app.get("/api/languages")
