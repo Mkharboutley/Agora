@@ -94,25 +94,121 @@ class CaptionRequest(BaseModel):
     userId: str
     targetLanguage: str = "en"
 
-# WebSocket connection manager
+# Socket.io event handlers
+@sio.event
+async def connect(sid, environ):
+    """Handle client connection"""
+    print(f"Client {sid} connected")
+    await sio.emit('connected', {'message': 'Successfully connected to chat server'}, room=sid)
+
+@sio.event
+async def disconnect(sid):
+    """Handle client disconnection"""
+    print(f"Client {sid} disconnected")
+
+@sio.event
+async def join_channel(sid, channel_name):
+    """Join a specific channel room"""
+    await sio.enter_room(sid, channel_name)
+    print(f"Client {sid} joined channel: {channel_name}")
+    await sio.emit('joined_channel', {'channel': channel_name}, room=sid)
+
+@sio.event
+async def leave_channel(sid, channel_name):
+    """Leave a specific channel room"""
+    await sio.leave_room(sid, channel_name)
+    print(f"Client {sid} left channel: {channel_name}")
+
+@sio.event
+async def send_message(sid, data):
+    """Handle incoming chat messages"""
+    try:
+        channel_name = data.get('channelName')
+        if not channel_name:
+            await sio.emit('error', {'message': 'Channel name is required'}, room=sid)
+            return
+
+        # Create chat message
+        chat_message = ChatMessage(
+            channelName=channel_name,
+            userId=data.get("userId", "anonymous"),
+            userName=data.get("userName", "Anonymous"),
+            message=data.get("message", ""),
+            language=data.get("language", "en"),
+            messageType=data.get("messageType", "text")
+        )
+
+        # Auto-translate message if needed
+        if data.get("autoTranslate") and data.get("targetLanguage"):
+            target_lang = data.get("targetLanguage")
+            if target_lang != chat_message.language:
+                chat_message.originalMessage = chat_message.message
+                chat_message.translatedMessage = await translate_text(
+                    chat_message.message, target_lang, chat_message.language
+                )
+
+        # Save to database
+        message_dict = chat_message.dict()
+        message_dict["timestamp"] = message_dict["timestamp"].isoformat()
+        await db.chat_messages.insert_one(message_dict)
+
+        # Broadcast to all clients in channel
+        broadcast_data = {
+            "type": "message",
+            "data": chat_message.dict()
+        }
+        broadcast_data["data"]["timestamp"] = broadcast_data["data"]["timestamp"].isoformat()
+
+        await sio.emit('new_message', broadcast_data, room=channel_name)
+        print(f"Message broadcasted to channel {channel_name}")
+
+    except Exception as e:
+        print(f"Error handling message: {e}")
+        await sio.emit('error', {'message': f'Failed to send message: {str(e)}'}, room=sid)
+
+@sio.event
+async def send_caption(sid, data):
+    """Handle live caption broadcasting"""
+    try:
+        channel_name = data.get('channelName')
+        if not channel_name:
+            return
+
+        caption_data = {
+            "type": "caption",
+            "channelName": channel_name,
+            "userId": data.get('userId'),
+            "originalText": data.get('originalText'),
+            "translatedText": data.get('translatedText'),
+            "language": data.get('language'),
+            "timestamp": datetime.now(timezone.utc).isoformat()
+        }
+
+        await sio.emit('new_caption', caption_data, room=channel_name)
+        print(f"Caption broadcasted to channel {channel_name}")
+
+    except Exception as e:
+        print(f"Error handling caption: {e}")
+
+# WebSocket connection manager (keeping for backward compatibility)
 class ConnectionManager:
     def __init__(self):
-        self.active_connections: Dict[str, List[WebSocket]] = {}
+        self.active_connections: Dict[str, List] = {}
         
-    async def connect(self, websocket: WebSocket, channel_name: str):
+    async def connect(self, websocket, channel_name: str):
         await websocket.accept()
         if channel_name not in self.active_connections:
             self.active_connections[channel_name] = []
         self.active_connections[channel_name].append(websocket)
         
-    def disconnect(self, websocket: WebSocket, channel_name: str):
+    def disconnect(self, websocket, channel_name: str):
         if channel_name in self.active_connections:
             if websocket in self.active_connections[channel_name]:
                 self.active_connections[channel_name].remove(websocket)
             if not self.active_connections[channel_name]:
                 del self.active_connections[channel_name]
     
-    async def send_personal_message(self, message: str, websocket: WebSocket):
+    async def send_personal_message(self, message: str, websocket):
         await websocket.send_text(message)
         
     async def broadcast_to_channel(self, message: str, channel_name: str):
