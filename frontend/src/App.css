@@ -534,6 +534,72 @@
   color: #9ca3af;
 }
 
+/* Additional Chat Styles */
+.translate-btn {
+  background: none;
+  border: none;
+  color: #9ca3af;
+  cursor: pointer;
+  font-size: 0.75rem;
+  padding: 0.125rem;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+.translate-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #667eea;
+}
+
+.translate-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.setting-group {
+  margin-bottom: 0.75rem;
+}
+
+.setting-group label {
+  display: block;
+  color: #f9fafb;
+  font-size: 0.875rem;
+  margin-bottom: 0.25rem;
+}
+
+.setting-group input[type="checkbox"] {
+  margin-right: 0.5rem;
+}
+
+.no-messages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #9ca3af;
+  font-style: italic;
+}
+
+.auto-translate-notice {
+  font-size: 0.75rem;
+  color: #667eea;
+  text-align: center;
+  margin-top: 0.5rem;
+  padding: 0.25rem;
+  background: rgba(102, 126, 234, 0.1);
+  border-radius: 6px;
+}
+
+.caption-meta {
+  margin-top: 0.25rem;
+  text-align: center;
+}
+
+.caption-meta small {
+  color: #9ca3af;
+  font-size: 0.75rem;
+}
+
 /* Responsive Design */
 @media (max-width: 768px) {
   .video-call-main {
