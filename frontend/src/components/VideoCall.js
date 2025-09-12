@@ -78,51 +78,47 @@ const VideoCallContent = ({ tokenData, userPreferences, onLeaveCall }) => {
     uid: parseInt(tokenData.uid)
   });
 
-  // Initialize WebSocket for chat
+  // Initialize polling-based chat instead of WebSocket
   useEffect(() => {
-    const socketConnection = io(BACKEND_URL, {
-      transports: ['websocket', 'polling']
-    });
-
-    socketConnection.on('connect', () => {
-      console.log('Connected to chat server');
-      // Join the channel room
-      socketConnection.emit('join_channel', tokenData.channelName);
-    });
-
-    socketConnection.on('connected', (data) => {
-      console.log('Server connection confirmed:', data.message);
-    });
-
-    socketConnection.on('joined_channel', (data) => {
-      console.log('Joined channel:', data.channel);
-    });
-
-    socketConnection.on('new_message', (data) => {
-      console.log('Received new message:', data);
-      if (data.type === 'message') {
-        setMessages(prev => [...prev, data.data]);
+    let pollInterval;
+    
+    const initializeChat = async () => {
+      console.log('Initializing polling-based chat for channel:', tokenData.channelName);
+      
+      // Load existing messages
+      try {
+        const response = await axios.get(`${BACKEND_URL}/api/channels/${tokenData.channelName}/messages`);
+        setMessages(response.data);
+        console.log('Loaded existing messages:', response.data.length);
+      } catch (error) {
+        console.error('Failed to load messages:', error);
       }
-    });
-
-    socketConnection.on('new_caption', (data) => {
-      console.log('Received new caption:', data);
-      if (data.type === 'caption') {
-        setCurrentCaption(data);
-        setTimeout(() => setCurrentCaption(null), 5000); // Clear caption after 5s
-      }
-    });
-
-    socketConnection.on('error', (error) => {
-      console.error('Socket error:', error);
-    });
-
-    setSocket(socketConnection);
-
+      
+      // Start polling for new messages every 2 seconds
+      pollInterval = setInterval(async () => {
+        try {
+          const response = await axios.get(`${BACKEND_URL}/api/channels/${tokenData.channelName}/messages`);
+          const newMessages = response.data;
+          
+          setMessages(prevMessages => {
+            // Only update if we have new messages
+            if (newMessages.length !== prevMessages.length) {
+              console.log('New messages received:', newMessages.length - prevMessages.length);
+              return newMessages;
+            }
+            return prevMessages;
+          });
+        } catch (error) {
+          console.error('Failed to poll messages:', error);
+        }
+      }, 2000);
+    };
+    
+    initializeChat();
+    
     return () => {
-      if (socketConnection) {
-        socketConnection.emit('leave_channel', tokenData.channelName);
-        socketConnection.disconnect();
+      if (pollInterval) {
+        clearInterval(pollInterval);
       }
     };
   }, [tokenData.channelName]);
