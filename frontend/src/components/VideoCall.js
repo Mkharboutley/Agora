@@ -309,22 +309,30 @@ const VideoCallContent = ({ tokenData, userPreferences, onLeaveCall }) => {
     }
   };
 
-  // Send chat message
-  const handleSendMessage = (message) => {
-    if (socket && message.trim()) {
-      const messageData = {
-        channelName: tokenData.channelName,
-        userId: tokenData.uid,
-        userName: userPreferences.userName,
-        message: message.trim(),
-        language: userPreferences.preferredLanguage,
-        autoTranslate: userPreferences.autoTranslate,
-        targetLanguage: userPreferences.preferredLanguage,
-        messageType: 'text'
-      };
+  // Send chat message using REST API
+  const handleSendMessage = async (message) => {
+    if (message.trim()) {
+      try {
+        const messageData = {
+          channelName: tokenData.channelName,
+          userId: tokenData.uid,
+          userName: userPreferences.userName,
+          message: message.trim(),
+          language: userPreferences.preferredLanguage,
+          autoTranslate: userPreferences.autoTranslate,
+          targetLanguage: userPreferences.preferredLanguage,
+          messageType: 'text'
+        };
 
-      socket.emit('send_message', messageData);
-      console.log('Sent message:', messageData);
+        const response = await axios.post(`${BACKEND_URL}/api/channels/${tokenData.channelName}/messages`, messageData);
+        console.log('Message sent successfully:', response.data);
+        
+        // Immediately update messages to show the new message
+        setMessages(prev => [...prev, response.data]);
+        
+      } catch (error) {
+        console.error('Failed to send message:', error);
+      }
     }
   };
 
