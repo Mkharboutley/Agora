@@ -33,6 +33,17 @@ app = FastAPI(
     version="1.0.0"
 )
 
+# Create Socket.io server
+sio = socketio.AsyncServer(
+    async_mode='asgi',
+    cors_allowed_origins="*",
+    logger=True,
+    engineio_logger=True
+)
+
+# Wrap FastAPI app with Socket.io
+socket_app = socketio.ASGIApp(sio, app)
+
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
