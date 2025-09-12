@@ -430,6 +430,8 @@ async def shutdown_db_client():
     client.close()
 
 # Export the socket_app for ASGI server
+app = socket_app  # Use the socket_app as the main app for Uvicorn
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(socket_app, host="0.0.0.0", port=8001)
