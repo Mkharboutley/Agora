@@ -80,7 +80,7 @@ const VideoCallContent = ({ tokenData, userPreferences, onLeaveCall }) => {
 
   // Initialize WebSocket for chat
   useEffect(() => {
-    const socketConnection = io(`${BACKEND_URL}`, {
+    const socketConnection = io(BACKEND_URL, {
       transports: ['websocket', 'polling']
     });
 
@@ -90,19 +90,40 @@ const VideoCallContent = ({ tokenData, userPreferences, onLeaveCall }) => {
       socketConnection.emit('join_channel', tokenData.channelName);
     });
 
-    socketConnection.on('message', (data) => {
+    socketConnection.on('connected', (data) => {
+      console.log('Server connection confirmed:', data.message);
+    });
+
+    socketConnection.on('joined_channel', (data) => {
+      console.log('Joined channel:', data.channel);
+    });
+
+    socketConnection.on('new_message', (data) => {
+      console.log('Received new message:', data);
       if (data.type === 'message') {
         setMessages(prev => [...prev, data.data]);
-      } else if (data.type === 'caption') {
+      }
+    });
+
+    socketConnection.on('new_caption', (data) => {
+      console.log('Received new caption:', data);
+      if (data.type === 'caption') {
         setCurrentCaption(data);
         setTimeout(() => setCurrentCaption(null), 5000); // Clear caption after 5s
       }
     });
 
+    socketConnection.on('error', (error) => {
+      console.error('Socket error:', error);
+    });
+
     setSocket(socketConnection);
 
     return () => {
-      socketConnection.disconnect();
+      if (socketConnection) {
+        socketConnection.emit('leave_channel', tokenData.channelName);
+        socketConnection.disconnect();
+      }
     };
   }, [tokenData.channelName]);
 
