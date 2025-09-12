@@ -15,6 +15,7 @@ from agora_token_builder import RtcTokenBuilder
 from emergentintegrations.llm.chat import LlmChat, UserMessage
 import secrets
 import re
+import socketio
 
 # Load environment variables
 ROOT_DIR = Path(__file__).parent
