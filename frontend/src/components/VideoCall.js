@@ -51,7 +51,6 @@ const VideoCallContent = ({ tokenData, userPreferences, onLeaveCall }) => {
   const [screenTrack, setScreenTrack] = useState(null);
   
   // Chat and translation states
-  const [socket, setSocket] = useState(null);
   const [messages, setMessages] = useState([]);
   const [showCaptions, setShowCaptions] = useState(false);
   const [currentCaption, setCurrentCaption] = useState(null);
