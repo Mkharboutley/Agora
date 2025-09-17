@@ -1,1 +1,0 @@
-self.__REACT_LOADABLE_MANIFEST='{"app/call/page.js -> ../../components/VideoCallNext":{"id":4826,"files":["static/chunks/125-61fa3a9483b9fe47.js","static/chunks/826.228ae16afa498ca1.js"]},"components/VideoCallNext.js -> agora-rtc-sdk-ng":{"id":5568,"files":["static/chunks/d185def3.c5e567942cc74e69.js"]}}';

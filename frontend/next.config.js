@@ -21,9 +21,7 @@ const nextConfig = {
     NEXT_PUBLIC_BACKEND_URL: process.env.NEXT_PUBLIC_BACKEND_URL,
     NEXT_PUBLIC_AGORA_APP_ID: process.env.NEXT_PUBLIC_AGORA_APP_ID,
   },
-  // Output configuration for deployment
-  output: 'standalone',
-  // Disable CSS optimization that might cause issues
+  // Remove standalone output for easier deployment
   experimental: {
     optimizeCss: false,
   },
