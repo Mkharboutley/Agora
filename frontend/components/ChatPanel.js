@@ -1,7 +1,9 @@
+'use client';
+
 import React, { useState, useRef, useEffect } from 'react';
 import axios from 'axios';
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
 
 const ChatPanel = ({ messages, onSendMessage, userPreferences, currentUserId }) => {
   const [inputMessage, setInputMessage] = useState('');
