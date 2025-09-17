@@ -1,23 +1,18 @@
+'use client';
+
 import React, { useState, useEffect, useRef } from 'react';
-import AgoraRTC from 'agora-rtc-sdk-ng';
-import {
-  AgoraRTCProvider,
-  useRTCClient,
-  useLocalCameraTrack,
-  useLocalMicrophoneTrack,
-  usePublish,
-  useJoin,
-  useRemoteUsers,
-  useRemoteAudioTracks,
-  LocalVideoTrack,
-  RemoteUser
-} from 'agora-rtc-react';
+import dynamic from 'next/dynamic';
+import axios from 'axios';
+
+// Dynamically import Agora components to avoid SSR issues
+const AgoraRTC = dynamic(() => import('agora-rtc-sdk-ng'), { ssr: false });
+const AgoraRTCReact = dynamic(() => import('agora-rtc-react'), { ssr: false });
+
 import CallControls from './CallControls';
 import ChatPanel from './ChatPanel';
 import CaptionsOverlay from './CaptionsOverlay';
-import axios from 'axios';
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
 
 // Create Agora client
 const agoraClient = AgoraRTC.createClient({
