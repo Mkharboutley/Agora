@@ -172,10 +172,10 @@ const ConnectForm = ({ onJoinCall, isConnecting }) => {
 
           <button 
             type="submit" 
-            disabled={isLoading || !channelName.trim()}
+            disabled={isLoading || isConnecting || !channelName.trim()}
             className="join-button"
           >
-            {isLoading ? 'Connecting...' : 'Join Call'}
+            {isLoading || isConnecting ? 'Connecting...' : 'Join Call'}
           </button>
         </form>
 
