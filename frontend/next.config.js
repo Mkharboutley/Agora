@@ -1,13 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  swcMinify: true,
   images: {
     domains: ['localhost'],
   },
-  // Enable webpack 5 features
+  // Handle webpack configuration
   webpack: (config, { isServer }) => {
-    // Handle node modules that need to be processed
     if (!isServer) {
       config.resolve.fallback = {
         ...config.resolve.fallback,
@@ -20,12 +18,14 @@ const nextConfig = {
   },
   // Environment variables
   env: {
-    NEXT_PUBLIC_BACKEND_URL: process.env.REACT_APP_BACKEND_URL,
-    NEXT_PUBLIC_AGORA_APP_ID: process.env.REACT_APP_AGORA_APP_ID,
+    NEXT_PUBLIC_BACKEND_URL: process.env.NEXT_PUBLIC_BACKEND_URL,
+    NEXT_PUBLIC_AGORA_APP_ID: process.env.NEXT_PUBLIC_AGORA_APP_ID,
   },
-  // Experimental features for better performance
+  // Output configuration for deployment
+  output: 'standalone',
+  // Disable CSS optimization that might cause issues
   experimental: {
-    optimizeCss: true,
+    optimizeCss: false,
   },
 }
 
