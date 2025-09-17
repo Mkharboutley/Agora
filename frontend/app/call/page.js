@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 
 // Dynamically import VideoCall to avoid SSR issues with Agora SDK
-const VideoCall = dynamic(() => import('../../components/VideoCall'), {
+const VideoCall = dynamic(() => import('../../components/VideoCallNext'), {
   ssr: false,
   loading: () => (
     <div className="video-call-container loading">
