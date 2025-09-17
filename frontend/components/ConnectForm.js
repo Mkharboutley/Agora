@@ -1,9 +1,11 @@
+'use client';
+
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
 
-const ConnectForm = ({ onJoinCall }) => {
+const ConnectForm = ({ onJoinCall, isConnecting }) => {
   const [channelName, setChannelName] = useState('');
   const [userName, setUserName] = useState('');
   const [preferredLanguage, setPreferredLanguage] = useState('en');
